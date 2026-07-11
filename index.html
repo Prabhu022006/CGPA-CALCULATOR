@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger — GPA &amp; CGPA Tracker</title>
+<meta name="description" content="Track semester GPA and running CGPA, and simulate future semesters to project your graduation CGPA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="paper-texture" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-title">
+      <span class="eyebrow">Academic Record</span>
+      <h1>Ledger</h1>
+      <p class="tagline">Enter subjects, watch your GPA and CGPA settle into place.</p>
+    </div>
+
+    <div class="masthead-controls">
+      <div class="scale-toggle" role="group" aria-label="Grading scale">
+        <label class="scale-option">
+          <input type="radio" name="scale" value="10pt" checked>
+          <span>10‑point</span>
+        </label>
+        <label class="scale-option">
+          <input type="radio" name="scale" value="4.0">
+          <span>4.0 scale</span>
+        </label>
+      </div>
+      <button type="button" id="resetBtn" class="ghost-btn">Clear all data</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ REAL TRANSCRIPT ============ -->
+  <section class="ledger-panel" aria-labelledby="transcriptHeading">
+    <div class="panel-head">
+      <h2 id="transcriptHeading">Your transcript</h2>
+      <button type="button" id="addSemesterBtn" class="tab-add-btn">+ Add semester</button>
+    </div>
+
+    <div class="tabs" id="semesterTabs" role="tablist" aria-label="Semesters"></div>
+
+    <div id="semesterPanels"></div>
+
+    <p class="empty-state" id="emptyState">No semesters yet. Add your first semester to begin.</p>
+  </section>
+
+  <!-- ============ SUMMARY ============ -->
+  <aside class="summary-panel" aria-label="Grade summary">
+    <div class="seal" id="cgpaSeal">
+      <div class="seal-ring">
+        <span class="seal-value" id="cgpaValue">—</span>
+        <span class="seal-label">CGPA</span>
+      </div>
+    </div>
+
+    <dl class="stat-list">
+      <div class="stat-row">
+        <dt>Current semester GPA</dt>
+        <dd id="currentGpaValue">—</dd>
+      </div>
+      <div class="stat-row">
+        <dt>Total credits completed</dt>
+        <dd id="totalCreditsValue">0</dd>
+      </div>
+      <div class="stat-row">
+        <dt>Semesters recorded</dt>
+        <dd id="semesterCountValue">0</dd>
+      </div>
+    </dl>
+
+    <button type="button" id="whatIfToggle" class="whatif-btn" aria-expanded="false" aria-controls="whatIfPanel">
+      <span class="whatif-icon" aria-hidden="true">◈</span>
+      Open "what if" mode
+    </button>
+  </aside>
+
+</main>
+
+<!-- ============ WHAT-IF MODE ============ -->
+<section class="whatif-panel" id="whatIfPanel" hidden aria-labelledby="whatIfHeading">
+  <div class="whatif-inner">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow eyebrow-emerald">Simulation — does not change your saved transcript</span>
+        <h2 id="whatIfHeading">What if…?</h2>
+      </div>
+      <button type="button" id="addFutureSemesterBtn" class="tab-add-btn tab-add-emerald">+ Add hypothetical semester</button>
+    </div>
+
+    <p class="whatif-intro">Sketch out semesters you haven't taken yet to see where your CGPA could land by graduation.</p>
+
+    <div id="futureSemesterList" class="future-list"></div>
+    <p class="empty-state" id="futureEmptyState">No hypothetical semesters yet. Add one to start projecting.</p>
+
+    <div class="projection-strip">
+      <div class="projection-card">
+        <span class="projection-label">Projected CGPA at graduation</span>
+        <span class="projection-value" id="projectedCgpaValue">—</span>
+      </div>
+      <div class="projection-card">
+        <span class="projection-label">Projected total credits</span>
+        <span class="projection-value" id="projectedCreditsValue">—</span>
+      </div>
+    </div>
+
+    <div class="target-calc">
+      <h3>Reverse it: what do I need to hit a target?</h3>
+      <p class="target-intro">Tell us the CGPA you're aiming for and how many credits you have left. We'll tell you the average grade point you need to earn on those remaining credits.</p>
+      <div class="target-form">
+        <label class="target-field">
+          <span>Target CGPA</span>
+          <input type="number" id="targetCgpaInput" min="0" step="0.01" placeholder="e.g. 8.50">
+        </label>
+        <label class="target-field">
+          <span>Remaining credits</span>
+          <input type="number" id="targetCreditsInput" min="0.5" step="0.5" placeholder="e.g. 42">
+        </label>
+      </div>
+      <p class="target-result" id="targetResult" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p>Calculations use unrounded values internally; only the display is rounded to two decimal places. Grade scales are editable in code — see README.</p>
+</footer>
+
+<template id="subjectRowTemplate">
+  <div class="subject-row" data-subject-row>
+    <input type="text" class="subject-name" placeholder="Subject name" data-field="name" maxlength="60">
+    <input type="number" class="subject-credits" placeholder="Credits" data-field="credits" min="0.5" step="0.5">
+    <select class="subject-grade" data-field="grade"></select>
+    <span class="subject-points" data-points>—</span>
+    <button type="button" class="row-remove" data-remove aria-label="Remove subject">✕</button>
+  </div>
+</template>
+
+<script src="js/script.js"></script>
+</body>
+</html>

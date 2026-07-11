@@ -1,0 +1,26 @@
+{
+  "name": "ledger-gpa-cgpa-calculator",
+  "version": "1.0.0",
+  "description": "A GPA/CGPA calculator with editable subjects, running CGPA, and a what-if mode to project your CGPA at graduation.",
+  "main": "index.html",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "gpa",
+    "cgpa",
+    "calculator",
+    "student",
+    "grades",
+    "education"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
